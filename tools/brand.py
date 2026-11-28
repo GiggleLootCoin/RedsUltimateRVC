@@ -1664,17 +1664,12 @@ if plugin_modes.exists():
         if (requiredModels.all { isVerified(it) }) return true
 
         val releaseBase = "https://github.com/GiggleLootCoin/RedsUltimateRVC/releases/download/rvc-base-models-v1/"
-        val manifestConnection = URL(releaseBase + "rvc-models-sha256.txt").openConnection().apply {
-            connectTimeout = 30000
-            readTimeout = 120000
-        }
-        val manifest = manifestConnection.getInputStream().bufferedReader().use { it.readText() }
-        val expectedHashes = manifest.lineSequence().mapNotNull { line ->
-            val fields = line.trim().split(Regex("\\s+"))
-            if (fields.size >= 2 && fields[0].matches(Regex("[0-9a-fA-F]{64}"))) {
-                fields[1] to fields[0].lowercase(Locale.US)
-            } else null
-        }.toMap()
+        // SHA-256 values are pinned from the verified upstream APK extraction.
+        // Change the release tag and these values together when updating assets.
+        val expectedHashes = mapOf(
+            "hubert.onnx" to "b1e023bf8e06cb375533d4734df20c799a7986d5ac0ffb640c4d3fab5575d84e",
+            "rmvpe.onnx" to "5370e71ac80af8b4b7c793d27efd51fd8bf962de3a7ede0766dac0befa3660fd",
+        )
         for (modelName in requiredModels) {
             if (isVerified(modelName)) continue
             val expectedHash = expectedHashes[modelName]
