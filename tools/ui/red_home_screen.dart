@@ -162,7 +162,7 @@ class RedHomeScreen extends StatelessWidget {
   Widget _primaryGrid() => LayoutBuilder(builder: (context, constraints) {
     final width = (constraints.maxWidth - 11) / 2;
     return Wrap(spacing: 11, runSpacing: 11, children: [
-      _StudioTile(width: width, icon: Icons.music_video_rounded, title: 'SONG COVERS', subtitle: 'Replace vocals and rebuild the full track', onTap: onSongCovers, featured: true),
+      _StudioTile(width: width, icon: Icons.music_video_rounded, title: 'SONG COVERS', subtitle: 'Separate vocals, convert with your PTH voice, then mix the full song', onTap: onSongCovers, featured: true),
       _StudioTile(width: width, icon: Icons.mic_external_on_rounded, title: 'VOICE CHANGER', subtitle: 'Record and convert your voice', onTap: onVoiceChanger),
       _StudioTile(width: width, icon: Icons.bolt_rounded, title: 'REALTIME MODE', subtitle: 'Live conversion · experimental', onTap: onRealtime, caution: true),
       _StudioTile(width: width, icon: Icons.dashboard_customize_rounded, title: 'FULL WORKSPACE', subtitle: 'Open all RVC controls and tools', onTap: onFullRvc),
