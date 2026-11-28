@@ -33,6 +33,9 @@ def test_model_picker_preserves_original_faiss_and_mobile_index_sibling_paths():
     assert "if (!_indexLibrary.contains(imported.path))" in brand
     assert "if (_library.contains(item.path))" not in brand
     assert "if (_indexLibrary.contains(item.path))" not in brand
+    assert "String? _matchingOriginalIndex(String path)" in brand
+    assert "Native PTH conversion requires the original matching .index file" in brand
+    assert "final useNativePth = _selectedModelPath?.toLowerCase().endsWith('.pth') == true" in brand
     assert "if (['pth', 'pt'].contains(itemExt))" in brand
     assert "if (!['pth', 'pt', 'zip'].contains(ext))" in brand
     assert "if (!_index(imported.path))" in brand
