@@ -127,6 +127,8 @@ def test_large_pth_feature_models_are_published_and_cached_outside_the_apk():
     assert "rm -f buildsrc/assets/models/hubert.onnx buildsrc/assets/models/rmvpe.onnx" in workflow
     assert "Large feature model must be downloaded after install" in workflow
     assert "sha256File(partial)" in brand
+    assert "b1e023bf8e06cb375533d4734df20c799a7986d5ac0ffb640c4d3fab5575d84e" in brand
+    assert "5370e71ac80af8b4b7c793d27efd51fd8bf962de3a7ede0766dac0befa3660fd" in brand
     assert "contentLengthLong" in brand
     assert "modelsDir.usableSpace < requiredSpace" in brand
     assert "private fun sha256File(file: File): String" in brand
