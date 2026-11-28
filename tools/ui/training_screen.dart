@@ -265,7 +265,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
             child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [Icon(Icons.graphic_eq_rounded, color: Color(0xFFFF91A2), size: 18), SizedBox(width: 8), Text('BUILD A VOICE THAT IS YOURS', style: TextStyle(color: Color(0xFFFFA0AE), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.2))]),
               SizedBox(height: 12),
-              Text('Your voice model\\nstarts with your voice.', style: TextStyle(fontSize: 24, height: 1.08, fontWeight: FontWeight.w900, letterSpacing: -.65)),
+              Text('Your voice model\nstarts with your voice.', style: TextStyle(fontSize: 24, height: 1.08, fontWeight: FontWeight.w900, letterSpacing: -.65)),
               SizedBox(height: 8),
               Text('Record or add clean speech samples. Your recordings stay in this app while you prepare your dataset.', style: TextStyle(color: Color(0xFFD0C5CC), fontSize: 11.5, height: 1.45)),
             ]),
@@ -310,7 +310,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
               Container(width: 40, height: 40, decoration: BoxDecoration(color: const Color(0x22FF3154), borderRadius: BorderRadius.circular(12)), child: Icon(_recording ? Icons.fiber_manual_record_rounded : Icons.audio_file_rounded, color: const Color(0xFFFF8295))),
               const SizedBox(width: 11),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(_recording ? 'RECORDING IN PROGRESS' : '\${_samples.length} AUDIO SAMPLE(S)', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .5)),
+                Text(_recording ? 'RECORDING IN PROGRESS' : '${_samples.length} AUDIO SAMPLE(S)', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .5)),
                 const SizedBox(height: 4),
                 Text(_status, style: const TextStyle(color: Color(0xFFADB3BF), fontSize: 10.5, height: 1.35)),
               ])),
@@ -330,7 +330,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                     subtitle: Text(_importedSamples.contains(_samples[i]) ? 'Imported audio' : 'Recorded on this phone', style: const TextStyle(color: Color(0xFF89909D), fontSize: 9)),
                   ),
                 ],
-                if (_samples.length > 8) Padding(padding: const EdgeInsets.all(10), child: Text('+ \${_samples.length - 8} more samples', style: const TextStyle(color: Color(0xFF9299A6), fontSize: 10))),
+                if (_samples.length > 8) Padding(padding: const EdgeInsets.all(10), child: Text('+ ${_samples.length - 8} more samples', style: const TextStyle(color: Color(0xFF9299A6), fontSize: 10))),
               ]),
             ),
           ],
