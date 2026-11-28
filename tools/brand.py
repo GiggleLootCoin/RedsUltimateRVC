@@ -1567,6 +1567,34 @@ if plugin_modes.exists():
         pm = pm.replace(old_detach_cleanup, new_detach_cleanup, 1)
     elif "activeRecordingModeToken?.release()" not in pm:
         raise RuntimeError("Recording teardown cleanup patch did not match")
+    # Do not download the large feature models at app launch. Fetch them
+    # only when the user first starts a conversion that needs them.
+    init_pattern = r"    private fun initialize\(call: MethodCall, result: Result\) \{.*?\n    \}\n\n    private fun checkModels"
+    init_replacement = """    private fun initialize(call: MethodCall, result: Result) {
+        result.success(true)
+    }
+
+    private fun checkModels"""
+    pm, init_count = re.subn(init_pattern, init_replacement, pm, count=1, flags=re.S)
+    if init_count != 1:
+        raise RuntimeError("Could not defer RVC feature-model download until conversion is requested")
+    check_pattern = r"    private fun checkModels\(call: MethodCall, result: Result\) \{.*?\n    \}\n\n    private fun infer"
+    check_replacement = """    private fun checkModels(call: MethodCall, result: Result) {
+        val modelsDir = File(getModelsDirectory())
+        val ready = listOf("hubert.onnx", "rmvpe.onnx").all { name ->
+            val model = File(modelsDir, name)
+            val marker = File(modelsDir, name + ".sha256")
+            model.isFile && marker.isFile && runCatching {
+                marker.readText().trim().equals(sha256File(model), ignoreCase = true)
+            }.getOrDefault(false)
+        }
+        result.success(ready)
+    }
+
+    private fun infer"""
+    pm, check_count = re.subn(check_pattern, check_replacement, pm, count=1, flags=re.S)
+    if check_count != 1:
+        raise RuntimeError("Could not replace RVC feature-model availability check")
     plugin_modes.write_text(pm, encoding="utf-8")
     # Keep HuBERT/RMVPE out of the APK. Download each pinned model once,
     # verify its SHA-256 from the matching GitHub release manifest, then cache
