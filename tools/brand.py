@@ -2219,9 +2219,13 @@ old_select = """      final installed = ext == 'mobile.index'
       if (mounted) setState(() {});"""
 new_select = old_select
 for old, new in [(old_model,new_model),(old_index,new_index),(old_select,new_select)]:
-    if old not in pt:
+    if old in pt:
+        pt = pt.replace(old,new,1)
+    elif old == old_select and "final useNativePth = _selectedModelPath?.toLowerCase().endsWith('.pth') == true" in pt:
+        # The native-PTH/original-FAISS routing has already replaced this block.
+        pass
+    else:
         raise RuntimeError("Model/index picker source changed; cannot apply SAF patch")
-    pt = pt.replace(old,new,1)
 pt = pt.replace(
     "Standard .index imported. Convert it locally for mobile use.",
     "Standard FAISS .index converted on this phone and ready for compatible RVC v2 inference.",
