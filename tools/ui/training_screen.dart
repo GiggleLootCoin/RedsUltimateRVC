@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:archive/archive_io.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../services/rvc_bridge.dart';
 
 /// Records, imports and organises voice samples privately on this device.
@@ -223,6 +224,31 @@ class _TrainingScreenState extends State<TrainingScreen> {
   }
 
 
+  Future<void> _openCloudTraining() async {
+    if (_busy || _recording || _datasetPath == null) return;
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF17131A),
+        title: const Text('TRAIN A VOICE MODEL'),
+        content: const Text(
+          'This opens the free GitHub Actions CPU training workflow. First export your dataset ZIP, then upload it to a file host that gives you a direct HTTPS download link. You will paste that link into GitHub Actions and start the run yourself.\n\nImportant privacy warning: this repository and its workflow logs are public. Anyone with repository access may be able to see the dataset URL and run details. Do not use private or confidential recordings. The training may take several hours and is not performed on this phone.',
+          style: TextStyle(color: Color(0xFFD0C5CC), height: 1.4),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('CANCEL')),
+          ElevatedButton(onPressed: () => Navigator.pop(context, true), child: const Text('OPEN WORKFLOW')),
+        ],
+      ),
+    );
+    if (proceed != true) return;
+    final uri = Uri.parse('https://github.com/GiggleLootCoin/RedsUltimateRVC/actions/workflows/train-rvc-cpu.yml');
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (mounted) setState(() => _status = opened
+        ? 'GitHub training workflow opened. Follow its instructions to submit the exported ZIP URL.'
+        : 'Could not open GitHub. Visit the training workflow from the repository Actions tab.');
+  }
+
   Future<void> _clear() async {
     if (_datasetPath != null) {
       final d = Directory(_datasetPath!);
@@ -368,14 +394,23 @@ class _TrainingScreenState extends State<TrainingScreen> {
             child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Icon(Icons.cloud_outlined, color: Color(0xFFFF8295), size: 19), SizedBox(width: 8),
-                Text('CLOUD TRAINING', style: TextStyle(color: Color(0xFFFFA0AE), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                Text('GENUINE RVC MODEL TRAINING', style: TextStyle(color: Color(0xFFFFA0AE), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .7)),
                 Spacer(),
-                Text('NOT CONNECTED', style: TextStyle(color: Color(0xFFFFC17D), fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: .7)),
+                Text('CPU WORKFLOW', style: TextStyle(color: Color(0xFF78DFA6), fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: .7)),
               ]),
               SizedBox(height: 9),
-              Text('This app does not offer remote training that requires uploading the exported ZIP. The one-tap free training service is not connected yet. This screen will not upload your recordings or pretend a model has been trained. When a private, compatible training route is ready, it will appear here.', style: TextStyle(color: Color(0xFFBFC0C9), fontSize: 10.5, height: 1.45)),
+              Text('The GitHub Actions workflow runs genuine RVC v2 neural training and builds a matching .pth model plus FAISS .index. It runs on a hosted CPU runner, not on this phone. Export your prepared ZIP first. You must provide a direct HTTPS link to the ZIP when starting the workflow.', style: TextStyle(color: Color(0xFFBFC0C9), fontSize: 10.5, height: 1.45)),
+              SizedBox(height: 8),
+              Text('Privacy: this public repository workflow can expose the dataset URL and run details to people with repository access. Do not submit confidential recordings.', style: TextStyle(color: Color(0xFFFFC17D), fontSize: 10, height: 1.4)),
             ]),
           ),
+          const SizedBox(height: 10),
+          SizedBox(height: 50, child: ElevatedButton.icon(
+            onPressed: _busy || _recording || _datasetPath == null ? null : _openCloudTraining,
+            icon: const Icon(Icons.model_training_rounded),
+            label: const Text('OPEN GENUINE RVC TRAINING WORKFLOW'),
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF7D2638), foregroundColor: Colors.white, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)), textStyle: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, letterSpacing: .35)),
+          )),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: _busy || _recording ? null : _showTrainingLimits,
