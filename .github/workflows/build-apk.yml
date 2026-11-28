@@ -341,6 +341,7 @@ jobs:
           gh release upload rvc-base-models-v1 \
             buildsrc/assets/models/hubert.onnx \
             buildsrc/assets/models/rmvpe.onnx \
+            rvc-models-sha256.txt \
             --clobber
           echo "Published pinned RVC feature model assets."
       - name: Install logo renderer
