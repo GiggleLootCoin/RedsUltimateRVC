@@ -2221,6 +2221,98 @@ for old, new in [(old_model,new_model),(old_index,new_index),(old_select,new_sel
         pass
     else:
         raise RuntimeError("Model/index picker source changed; cannot apply SAF patch")
+zip_picker_pattern = r"  Future<void> _pickModel\(\) async \{.*?\n  \}\n\n  String\? _matchingOriginalIndex"
+zip_picker_replacement = r'''  Future<void> _pickModel() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final imported = await _bridge.pickAndImportFile(kind: 'model');
+      if (imported == null) return;
+      final ext = _ext(imported.path);
+      if (!['pth', 'pt', 'zip'].contains(ext)) {
+        await _bridge.releaseImportedFile(imported.path);
+        throw Exception('Select an RVC model: .pth, .pt or a trained RVC ZIP package.');
+      }
+      if (!_library.contains(imported.path)) _library.insert(0, imported.path);
+
+      if (ext == 'zip') {
+        final extracted = await _bridge.extractModelArchive(imported.path);
+        final pthFiles = extracted.where((item) => _ext(item.path) == 'pth').toList();
+        if (pthFiles.isEmpty) {
+          throw Exception('This ZIP contains no supported RVC v2 .pth checkpoint.');
+        }
+        for (final item in extracted) {
+          final itemExt = _ext(item.path);
+          if (itemExt == 'pth' && !_library.contains(item.path)) _library.insert(0, item.path);
+          if (itemExt == 'index' && !_indexLibrary.contains(item.path)) _indexLibrary.insert(0, item.path);
+        }
+        final selectedModel = pthFiles.first;
+        final modelName = File(selectedModel.path).uri.pathSegments.last;
+        final modelStem = modelName.substring(0, modelName.lastIndexOf('.')).toLowerCase();
+        String? matchingIndex;
+        for (final item in extracted) {
+          if (_ext(item.path) != 'index') continue;
+          final indexName = File(item.path).uri.pathSegments.last;
+          final indexStem = indexName.substring(0, indexName.lastIndexOf('.')).toLowerCase();
+          if (indexStem == modelStem) {
+            matchingIndex = item.path;
+            break;
+          }
+        }
+        _selectedModelPath = selectedModel.path;
+        _selectedModelDisplayName = modelName;
+        _selectedIndexPath = matchingIndex;
+        _selectedIndexDisplayName = matchingIndex == null
+            ? null
+            : File(matchingIndex).uri.pathSegments.last;
+        await _saveLibrary();
+        await _saveIndexLibrary();
+        if (!mounted) return;
+        widget.onModelSelected(selectedModel.path);
+        widget.onIndexSelected(matchingIndex);
+        setState(() {});
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(matchingIndex == null
+              ? 'Trained PTH model installed. No matching .index was found; conversion can run without retrieval blending.'
+              : 'Trained PTH model and matching original FAISS .index installed and selected.'),
+        ));
+        return;
+      }
+
+      if (_runtime(imported.path)) {
+        _selectedModelPath = imported.path;
+        _selectedModelDisplayName = File(imported.path).uri.pathSegments.last;
+      }
+      await _saveLibrary();
+      if (!mounted) return;
+      setState(() {});
+      if (_runtime(imported.path)) {
+        widget.onModelSelected(imported.path);
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Native RVC v2 PTH model imported. Supported profile: 768 dimensions / 100 fps.'),
+        ));
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('PT files are stored in the library but are not runnable. Supported RVC v2 PTH checkpoints run natively.'),
+        ));
+      }
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('MODEL IMPORT FAILED: $e')));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  String? _matchingOriginalIndex''';
+pt, zip_picker_count = re.subn(
+    zip_picker_pattern,
+    zip_picker_replacement,
+    pt,
+    count=1,
+    flags=re.S,
+)
+if zip_picker_count != 1:
+    raise RuntimeError("Could not connect trained RVC ZIP extraction to the model library")
 pt = pt.replace(
     "Standard .index imported. Convert it locally for mobile use.",
     "Standard FAISS .index converted on this phone and ready for compatible RVC v2 inference.",
