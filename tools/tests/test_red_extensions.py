@@ -153,16 +153,23 @@ def test_upstream_song_picker_is_translated_to_english_before_build():
 
 
 
-def test_dataset_lab_is_phone_local_and_does_not_advertise_cloud_training():
+def test_dataset_lab_connects_to_genuine_cpu_training_with_explicit_privacy_warning():
     training = (ROOT / "tools/ui/training_screen.dart").read_text(encoding="utf-8")
+    workflow = (ROOT / ".github/workflows/train-rvc-cpu.yml").read_text(encoding="utf-8")
     assert "VOICE DATASET LAB" in training
     assert "Your samples are prepared and stored on this phone" in training
-    assert "This app does not offer remote training that requires uploading the exported ZIP" in training
     assert "pickAndImportAudioFiles()" in training
     assert "releaseImportedFile(path)" in training
-    assert "CHECK ON-DEVICE TRAINING CAPABILITY" in training
-    assert "_openTrainingWorkflow" not in training
-    assert "package:url_launcher/url_launcher.dart" not in training
+    assert "Future<void> _openCloudTraining()" in training
+    assert "package:url_launcher/url_launcher.dart" in training
+    assert "actions/workflows/train-rvc-cpu.yml" in training
+    assert "OPEN GENUINE RVC TRAINING WORKFLOW" in training
+    assert "Do not use private or confidential recordings" in training
+    assert "workflow_dispatch:" in workflow
+    assert "dataset_url:" in workflow
+    assert "run_rvc_cpu_training.py" in workflow
+    assert "training-output/*.zip" in workflow
+    assert "This phone can record and prepare voice samples" in training
 
 
 def test_dataset_export_creates_a_single_zip_for_android_sharing():
