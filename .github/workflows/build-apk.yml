@@ -326,6 +326,23 @@ jobs:
           test -s buildsrc/assets/models/hubert.onnx
           test -s buildsrc/assets/models/rmvpe.onnx
 
+      - name: Publish verified offline feature models for smaller future APKs
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd buildsrc/assets/models
+          sha256sum hubert.onnx rmvpe.onnx | tee "${GITHUB_WORKSPACE}/rvc-models-sha256.txt"
+          cd "${GITHUB_WORKSPACE}"
+          gh release view rvc-base-models-v1 >/dev/null 2>&1 || gh release create rvc-base-models-v1 \
+            --title "Red's Ultimate RVC — Offline Feature Models" \
+            --notes "Pinned offline HuBERT and RMVPE feature-extraction models used internally by native PTH conversion and the ONNX route. Download once; the app caches them for offline use after setup. These are not user voice models."
+          gh release upload rvc-base-models-v1 \
+            buildsrc/assets/models/hubert.onnx \
+            buildsrc/assets/models/rmvpe.onnx \
+            --clobber
+          echo "Published pinned RVC feature model assets."
       - name: Install logo renderer
         run: python3 -m pip install --quiet cairosvg
 
