@@ -1703,9 +1703,9 @@ if plugin_modes.exists():
     }
 
 '''
-    val methodPattern = r"    private fun ensureBundledModelsReady\(\): Boolean \{.*?\n    \}\n\n    private fun runOnMain"
+    method_pattern = r"    private fun ensureBundledModelsReady\(\): Boolean \{.*?\n    \}\n\n    private fun runOnMain"
     pm, model_patch_count = re.subn(
-        methodPattern,
+        method_pattern,
         model_method + "    private fun runOnMain",
         pm,
         count=1,
