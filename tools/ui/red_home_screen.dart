@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -292,7 +293,7 @@ class _WavePainter extends CustomPainter {
       final path = Path();
       for (var x = 0.0; x <= size.width; x += 3) {
         final y = size.height * (.48 + layer * .12) +
-            (10 + layer * 5) * (0.55 * (x / size.width * 18).sin() + 0.45 * (x / size.width * 31).cos());
+            (10 + layer * 5) * (0.55 * math.sin(x / size.width * 18) + 0.45 * math.cos(x / size.width * 31));
         if (x == 0) { path.moveTo(x, y); } else { path.lineTo(x, y); }
       }
       canvas.drawPath(path, p);
