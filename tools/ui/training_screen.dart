@@ -241,70 +241,157 @@ class _TrainingScreenState extends State<TrainingScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFF07070A),
-    appBar: AppBar(title: const Text("RED'S ULTIMATE RVC — VOICE LAB"), centerTitle: true),
-    body: ListView(padding: const EdgeInsets.all(16), children: [
-      Card(color: const Color(0xFF171117), child: const Padding(
-        padding: EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('VOICE DATASET LAB', style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFFFF334F))),
-          SizedBox(height: 8),
-          Text('Import or record clean samples and organise them privately on this phone.'),
-          SizedBox(height: 10),
-          Text('Your samples are prepared and stored on this phone. Build and organise the voice dataset entirely inside the app; imported recordings are copied into private app storage. Full RVC model training is a separate, compute-heavy neural-network job; this handset cannot reliably complete that workload locally. We will not send your voice recordings to a server or pretend that dataset preparation is model training. Supported RVC v2 PTH voices run locally without an ONNX voice-model file. ONNX is only an internal component of bundled audio processing, not a voice model you need to provide.', style: TextStyle(height: 1.4)),
-        ]),
-      )),
-      const SizedBox(height: 12),
-      TextField(controller: _name, decoration: const InputDecoration(labelText: 'Voice / dataset name', border: OutlineInputBorder())),
-      const SizedBox(height: 12),
-      Row(children: [
-        Expanded(child: ElevatedButton.icon(onPressed: _busy ? null : _recordSample, icon: Icon(_recording ? Icons.stop : Icons.mic), label: Text(_recording ? 'STOP' : 'RECORD'))),
-        const SizedBox(width: 8),
-        Expanded(child: OutlinedButton.icon(onPressed: _busy || _recording ? null : _addAudio, icon: const Icon(Icons.audio_file), label: const Text('ADD AUDIO'))),
-      ]),
-      const SizedBox(height: 10),
-      Card(color: const Color(0xFF121218), child: ListTile(
-        leading: Icon(_recording ? Icons.fiber_manual_record : Icons.info_outline, color: const Color(0xFFFF334F)),
-        title: Text(_status),
-        subtitle: Text('${_samples.length} source sample(s)'),
-      )),
-      ..._samples.take(100).map((p) => ListTile(
-        dense: true, leading: const Icon(Icons.graphic_eq, color: Color(0xFFFF334F)),
-        title: Text(p.split('/').last, maxLines: 1, overflow: TextOverflow.ellipsis),
-      )),
-      const SizedBox(height: 10),
-      SizedBox(height: 50, child: ElevatedButton.icon(
-        onPressed: _busy || _recording || _samples.isEmpty ? null : _prepareDataset,
-        icon: const Icon(Icons.folder_copy), label: Text(_busy ? 'PREPARING…' : 'PREPARE LOCAL DATASET'),
-      )),
-      const SizedBox(height: 12),
-      SizedBox(height: 50, child: OutlinedButton.icon(
-        onPressed: _busy || _recording ? null : _showTrainingLimits,
-        icon: const Icon(Icons.memory_rounded),
-        label: const Text('CHECK ON-DEVICE TRAINING CAPABILITY'),
-      )),
-      const Padding(
-        padding: EdgeInsets.only(top: 7),
-        child: Text('No browser hand-off, external runner, or automatic upload is used. This app does not offer remote training that requires uploading the exported ZIP. Dataset preparation, recording, import, review and storage stay in this app. Full neural training is not falsely marked as complete when the phone cannot safely run it.', style: TextStyle(color: Color(0xFFB8B8C2), fontSize: 11.5, height: 1.4)),
-      ),
-      if (_datasetPath != null) ...[
-        Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: SelectableText('Saved privately at: $_datasetPath'),
-        ),
-        const SizedBox(height: 8),
-        SizedBox(
-          height: 48,
-          child: ElevatedButton.icon(
-            onPressed: _busy || _recording ? null : _shareDataset,
-            icon: const Icon(Icons.share),
-            label: const Text('EXPORT / SHARE DATASET FILES'),
+    backgroundColor: const Color(0xFF07080C),
+    appBar: AppBar(
+      backgroundColor: const Color(0xFF090A0F),
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      title: const Text('VOICE CREATION LAB', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+      centerTitle: true,
+    ),
+    body: SafeArea(
+      child: ListView(
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(19),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: const Color(0x77FF3154)),
+              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF42101D), Color(0xFF19121A), Color(0xFF0D1118)]),
+              boxShadow: const [BoxShadow(color: Color(0x44000000), blurRadius: 24, offset: Offset(0, 10))],
+            ),
+            child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [Icon(Icons.graphic_eq_rounded, color: Color(0xFFFF91A2), size: 18), SizedBox(width: 8), Text('BUILD A VOICE THAT IS YOURS', style: TextStyle(color: Color(0xFFFFA0AE), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.2))]),
+              SizedBox(height: 12),
+              Text('Your voice model\\nstarts with your voice.', style: TextStyle(fontSize: 24, height: 1.08, fontWeight: FontWeight.w900, letterSpacing: -.65)),
+              SizedBox(height: 8),
+              Text('Record or add clean speech samples. Your recordings stay in this app while you prepare your dataset.', style: TextStyle(color: Color(0xFFD0C5CC), fontSize: 11.5, height: 1.45)),
+            ]),
           ),
-        ),
-      ],
-
-      const SizedBox(height: 8),
-      OutlinedButton.icon(onPressed: _busy || _recording ? null : _clear, icon: const Icon(Icons.delete_outline), label: const Text('CLEAR WORKSPACE')),
-    ]),
+          const SizedBox(height: 18),
+          _sectionLabel('01  NAME YOUR VOICE'),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _name,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              hintText: 'e.g. My Voice',
+              prefixIcon: const Icon(Icons.person_outline_rounded, color: Color(0xFFFF7188)),
+              filled: true, fillColor: const Color(0xFF11141B),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFF303540))),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFF303540))),
+              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFFFF3154), width: 1.3)),
+            ),
+          ),
+          const SizedBox(height: 18),
+          _sectionLabel('02  ADD VOICE RECORDINGS'),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(child: SizedBox(height: 51, child: ElevatedButton.icon(
+              onPressed: _busy ? null : _recordSample,
+              icon: Icon(_recording ? Icons.stop_rounded : Icons.mic_rounded),
+              label: Text(_recording ? 'STOP RECORDING' : 'RECORD VOICE'),
+              style: ElevatedButton.styleFrom(backgroundColor: _recording ? const Color(0xFF7D2638) : const Color(0xFFFF3154), foregroundColor: Colors.white, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)), textStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .4)),
+            ))),
+            const SizedBox(width: 9),
+            Expanded(child: SizedBox(height: 51, child: OutlinedButton.icon(
+              onPressed: _busy || _recording ? null : _addAudio,
+              icon: const Icon(Icons.library_add_rounded), label: const Text('ADD AUDIO'),
+              style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFFFA0AE), side: const BorderSide(color: Color(0xFF783044)), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)), textStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900)),
+            ))),
+          ]),
+          const SizedBox(height: 13),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: const Color(0xFF11141B), borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0xFF2A303A))),
+            child: Row(children: [
+              Container(width: 40, height: 40, decoration: BoxDecoration(color: const Color(0x22FF3154), borderRadius: BorderRadius.circular(12)), child: Icon(_recording ? Icons.fiber_manual_record_rounded : Icons.audio_file_rounded, color: const Color(0xFFFF8295))),
+              const SizedBox(width: 11),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(_recording ? 'RECORDING IN PROGRESS' : '\${_samples.length} AUDIO SAMPLE(S)', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .5)),
+                const SizedBox(height: 4),
+                Text(_status, style: const TextStyle(color: Color(0xFFADB3BF), fontSize: 10.5, height: 1.35)),
+              ])),
+            ]),
+          ),
+          if (_samples.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Container(
+              decoration: BoxDecoration(color: const Color(0xFF0E1117), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFF272D37))),
+              child: Column(children: [
+                for (var i = 0; i < _samples.take(8).length; i++) ...[
+                  if (i > 0) const Divider(height: 1, indent: 48, color: Color(0xFF252B35)),
+                  ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.graphic_eq_rounded, color: Color(0xFFFF7188), size: 19),
+                    title: Text(_samples[i].split('/').last, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700)),
+                    subtitle: Text(_importedSamples.contains(_samples[i]) ? 'Imported audio' : 'Recorded on this phone', style: const TextStyle(color: Color(0xFF89909D), fontSize: 9)),
+                  ),
+                ],
+                if (_samples.length > 8) Padding(padding: const EdgeInsets.all(10), child: Text('+ \${_samples.length - 8} more samples', style: const TextStyle(color: Color(0xFF9299A6), fontSize: 10))),
+              ]),
+            ),
+          ],
+          const SizedBox(height: 18),
+          _sectionLabel('03  PREPARE YOUR TRAINING FILES'),
+          const SizedBox(height: 8),
+          SizedBox(height: 52, child: ElevatedButton.icon(
+            onPressed: _busy || _recording || _samples.isEmpty ? null : _prepareDataset,
+            icon: _busy ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.inventory_2_outlined),
+            label: Text(_busy ? 'PREPARING YOUR DATASET…' : 'PREPARE MY DATASET'),
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF202631), foregroundColor: Colors.white, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)), textStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .65)),
+          )),
+          if (_datasetPath != null) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: const Color(0xFF101A17), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFF285540))),
+              child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Icon(Icons.check_circle_outline_rounded, color: Color(0xFF78DFA6), size: 19),
+                SizedBox(width: 10),
+                Expanded(child: Text('Your dataset is prepared and saved privately on this phone. Export it when you are ready to use a compatible training service.', style: TextStyle(color: Color(0xFFC1D9CC), fontSize: 10.5, height: 1.4))),
+              ]),
+            ),
+            const SizedBox(height: 9),
+            SizedBox(height: 48, child: OutlinedButton.icon(
+              onPressed: _busy || _recording ? null : _shareDataset,
+              icon: const Icon(Icons.ios_share_rounded), label: const Text('EXPORT TRAINING PACKAGE'),
+              style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFFFA0AE), side: const BorderSide(color: Color(0xFF783044)), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+            )),
+          ],
+          const SizedBox(height: 18),
+          Container(
+            padding: const EdgeInsets.all(15),
+            decoration: BoxDecoration(color: const Color(0xFF17131A), borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0xFF5B2B3B))),
+            child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Icon(Icons.cloud_outlined, color: Color(0xFFFF8295), size: 19), SizedBox(width: 8),
+                Text('CLOUD TRAINING', style: TextStyle(color: Color(0xFFFFA0AE), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                Spacer(),
+                Text('NOT CONNECTED', style: TextStyle(color: Color(0xFFFFC17D), fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: .7)),
+              ]),
+              SizedBox(height: 9),
+              Text('The one-tap free training service is not connected yet. This screen will not upload your recordings or pretend a model has been trained. When a private, compatible training route is ready, it will appear here.', style: TextStyle(color: Color(0xFFBFC0C9), fontSize: 10.5, height: 1.45)),
+            ]),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: _busy || _recording ? null : _showTrainingLimits,
+            icon: const Icon(Icons.info_outline_rounded), label: const Text('WHY CAN’T MY PHONE TRAIN LOCALLY?'),
+            style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFB5BAC5), side: const BorderSide(color: Color(0xFF303540)), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+          ),
+          const SizedBox(height: 8),
+          TextButton.icon(
+            onPressed: _busy || _recording ? null : _clear,
+            icon: const Icon(Icons.delete_outline_rounded, size: 17), label: const Text('CLEAR VOICE DATASET'),
+            style: TextButton.styleFrom(foregroundColor: const Color(0xFF9299A6), textStyle: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800)),
+          ),
+        ],
+      ),
+    ),
   );
+
+  Widget _sectionLabel(String label) => Text(label, style: const TextStyle(color: Color(0xFFFF8295), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.25));
 }
