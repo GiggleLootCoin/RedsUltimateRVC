@@ -234,23 +234,12 @@ methods = '''
                     withContext(Dispatchers.IO) { opened.prepareForRvc() }
                 }
 
-                val modelDir = File(appContext.filesDir, "rvc_pth_models").apply { mkdirs() }
-                fun copyBundledModel(name: String): File {
-                    val target = File(modelDir, name)
-                    if (!target.isFile || target.length() == 0L) {
-                        val temporary = File(modelDir, "$name.copying")
-                        appContext.assets.open("flutter_assets/assets/models/$name").use { input ->
-                            temporary.outputStream().use { output -> input.copyTo(output) }
-                        }
-                        require(temporary.isFile && temporary.length() > 1_000_000L) { "Bundled $name model is missing or incomplete." }
-                        if (target.exists()) target.delete()
-                        check(temporary.renameTo(target)) { "Could not install bundled $name model." }
-                    }
-                    require(target.isFile && target.length() > 1_000_000L) { "Bundled $name model is missing or empty." }
-                    return target
-                }
-                val hubert = copyBundledModel("hubert.onnx")
-                val rmvpe = copyBundledModel("rmvpe.onnx")
+                require(ensureBundledModelsReady()) { "Download the offline HuBERT and RMVPE feature models before converting a PTH voice." }
+                val modelDir = File(getModelsDirectory())
+                val hubert = File(modelDir, "hubert.onnx")
+                val rmvpe = File(modelDir, "rmvpe.onnx")
+                require(hubert.isFile && hubert.length() > 1_000_000L) { "The offline HuBERT feature model is not installed." }
+                require(rmvpe.isFile && rmvpe.length() > 1_000_000L) { "The offline RMVPE feature model is not installed." }
                 val outputDir = File(appContext.filesDir, "outputs").apply { mkdirs() }
                 val output = File(outputDir, "pth_cover_${System.currentTimeMillis()}.wav")
                 val activeIndex = retrievalIndex
