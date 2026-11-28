@@ -115,3 +115,21 @@ def test_native_pth_pipeline_supports_optional_faiss_retrieval_callback():
     assert "searchAndBlend" in jni
     assert "blend_with_faiss" in jni
     assert "0.0f, NULL, NULL, error" in probe
+
+
+def test_large_pth_feature_models_are_published_and_cached_outside_the_apk():
+    workflow = WORKFLOW.read_text(encoding="utf-8")
+    brand = (ROOT / "tools/brand.py").read_text(encoding="utf-8")
+    integration = (ROOT / "tools/native/integrate.py").read_text(encoding="utf-8")
+    assert "rvc-base-models-v1" in workflow
+    assert "rvc-models-sha256.txt" in workflow
+    assert "gh release upload rvc-base-models-v1" in workflow
+    assert "rm -f buildsrc/assets/models/hubert.onnx buildsrc/assets/models/rmvpe.onnx" in workflow
+    assert "Large feature model must be downloaded after install" in workflow
+    assert "sha256File(partial)" in brand
+    assert "contentLengthLong" in brand
+    assert "modelsDir.usableSpace < requiredSpace" in brand
+    assert "private fun sha256File(file: File): String" in brand
+    assert "Download the offline HuBERT and RMVPE feature models before converting a PTH voice." in integration
+    assert "File(modelDir, \"hubert.onnx\")" in integration
+    assert "File(modelDir, \"rmvpe.onnx\")" in integration
