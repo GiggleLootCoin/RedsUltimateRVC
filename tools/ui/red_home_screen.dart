@@ -19,10 +19,11 @@ class RedHomeScreen extends StatelessWidget {
     required this.onYouTube,
   });
 
-  static const bg = Color(0xFF07080C);
-  static const panel = Color(0xFF11141B);
-  static const red = Color(0xFFFF3154);
-  static const muted = Color(0xFFA8ABB6);
+  static const bg = Color(0xFF050508);
+  static const panel = Color(0xFF101016);
+  static const red = Color(0xFFFF294F);
+  static const muted = Color(0xFF96939E);
+  static const line = Color(0xFF29232D);
 
   @override
   Widget build(BuildContext context) {
@@ -33,39 +34,24 @@ class RedHomeScreen extends StatelessWidget {
           physics: const BouncingScrollPhysics(),
           slivers: [
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 18, 30),
-              sliver: SliverList(
-                delegate: SliverChildListDelegate([
-                  _topBar(),
-                  const SizedBox(height: 19),
-                  _hero(),
-                  const SizedBox(height: 22),
-                  _sectionHeader('THE STUDIO', 'Everything you need to shape a voice'),
-                  const SizedBox(height: 12),
-                  _primaryGrid(),
-                  const SizedBox(height: 23),
-                  _sectionHeader('YOUR VOICE COLLECTION', 'Models, training and sound tools'),
-                  const SizedBox(height: 12),
-                  _libraryPanel(),
-                  const SizedBox(height: 20),
-                  _bottomPanel(),
-                  const SizedBox(height: 16),
-                  Center(
-                    child: TextButton.icon(
-                      onPressed: onYouTube,
-                      icon: const Icon(Icons.play_circle_outline_rounded, size: 18),
-                      label: const Text('LITTLE RED BIG SMILE'),
-                      style: TextButton.styleFrom(
-                        foregroundColor: const Color(0xFFFF8295),
-                        textStyle: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.1, fontSize: 10),
-                      ),
-                    ),
-                  ),
-                  const Center(
-                    child: Text('CREATED BY LittleRedBigSmile', style: TextStyle(color: Color(0xFF666B76), fontSize: 9, letterSpacing: 1.25, fontWeight: FontWeight.w800)),
-                  ),
-                ]),
-              ),
+              padding: const EdgeInsets.fromLTRB(17, 13, 17, 30),
+              sliver: SliverList(delegate: SliverChildListDelegate([
+                _topBar(),
+                const SizedBox(height: 22),
+                _hero(),
+                const SizedBox(height: 27),
+                _sectionHeader('THE STUDIO', 'YOUR SOUND. YOUR RULES.'),
+                const SizedBox(height: 13),
+                _featureGrid(),
+                const SizedBox(height: 28),
+                _sectionHeader('YOUR VOICE VAULT', 'MODELS, TRAINING & SOUND TOOLS'),
+                const SizedBox(height: 13),
+                _vault(),
+                const SizedBox(height: 18),
+                _privacyPanel(),
+                const SizedBox(height: 22),
+                _creatorFooter(),
+              ])),
             ),
           ],
         ),
@@ -73,217 +59,246 @@ class RedHomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _topBar() => Row(
-    children: [
-      Container(
-        width: 43, height: 43,
-        padding: const EdgeInsets.all(5),
-        decoration: BoxDecoration(
-          color: const Color(0xFF171018),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0x66FF3154)),
-          boxShadow: const [BoxShadow(color: Color(0x22FF3154), blurRadius: 18)],
-        ),
-        child: SvgPicture.asset('assets/images/reds-ultimate-rvc-logo.svg'),
+  Widget _topBar() => Row(children: [
+    Container(
+      width: 54, height: 54,
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(17),
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF541020), Color(0xFF160A10)]),
+        border: Border.all(color: const Color(0x99FF3154), width: 1.1),
+        boxShadow: const [BoxShadow(color: Color(0x44FF1748), blurRadius: 23, spreadRadius: 1)],
       ),
-      const SizedBox(width: 11),
-      const Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text("RED'S ULTIMATE RVC", style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: .65)),
-          SizedBox(height: 3),
-          Text('VOICE PRODUCTION STUDIO', style: TextStyle(color: muted, fontSize: 8, fontWeight: FontWeight.w800, letterSpacing: 1.55)),
-        ]),
-      ),
-      _roundAction(Icons.tune_rounded, onSettings, 'Settings'),
-    ],
-  );
+      child: SvgPicture.asset('assets/images/reds-ultimate-rvc-logo.svg'),
+    ),
+    const SizedBox(width: 12),
+    const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text("RED'S ULTIMATE", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 1.25)),
+      SizedBox(height: 2),
+      Text('R V C  /  AUDIO LAB', style: TextStyle(color: Color(0xFFFF7188), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 2.1)),
+    ])),
+    _iconButton(Icons.tune_rounded, onSettings, 'Studio settings'),
+  ]);
 
   Widget _hero() => Container(
+    height: 315,
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(27),
-      border: Border.all(color: const Color(0x77FF3154)),
-      gradient: const LinearGradient(
-        begin: Alignment.topLeft, end: Alignment.bottomRight,
-        colors: [Color(0xFF48101F), Color(0xFF1A111A), Color(0xFF0D1119)],
-        stops: [0, .48, 1],
-      ),
-      boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 28, offset: Offset(0, 13))],
+      borderRadius: BorderRadius.circular(29),
+      border: Border.all(color: const Color(0x99A52A45), width: 1),
+      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+        colors: [Color(0xFF501020), Color(0xFF24101B), Color(0xFF0C0B12), Color(0xFF08090E)],
+        stops: [0, .34, .72, 1]),
+      boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 32, offset: Offset(0, 16))],
     ),
-    child: Stack(
-      children: [
-        Positioned(right: -32, top: -38, child: Icon(Icons.graphic_eq_rounded, size: 190, color: Colors.white.withOpacity(.045))),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(19, 18, 19, 19),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              const _Pill(icon: Icons.offline_bolt_rounded, label: 'LOCAL CONVERSION'),
-              const Spacer(),
-              Container(
-                width: 7, height: 7,
-                decoration: const BoxDecoration(color: Color(0xFF62D99A), shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 6),
-              const Text('READY', style: TextStyle(color: Color(0xFF9AE8B8), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
-            ]),
-            const SizedBox(height: 17),
-            const Text('MAKE EVERY\\nVOICE YOURS.', style: TextStyle(fontSize: 30, height: 1.02, fontWeight: FontWeight.w900, letterSpacing: -1.1)),
-            const SizedBox(height: 9),
-            const Text('A complete voice-conversion workspace, designed for your Android phone.', style: TextStyle(color: Color(0xFFD0C7CE), height: 1.4, fontSize: 12)),
-            const SizedBox(height: 17),
-            SizedBox(
-              width: double.infinity, height: 49,
-              child: ElevatedButton.icon(
-                onPressed: onGenerate,
-                icon: const Icon(Icons.graphic_eq_rounded),
-                label: const Text('START VOICE CONVERSION'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: red, foregroundColor: Colors.white,
-                  elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                  textStyle: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: .65, fontSize: 11),
-                ),
-              ),
-            ),
+    child: Stack(children: [
+      Positioned(right: -38, top: 8, child: Icon(Icons.graphic_eq_rounded, size: 235, color: Colors.white.withOpacity(.055))),
+      Positioned(right: 8, top: 43, child: Container(
+        width: 150, height: 150,
+        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0x33FF7890), width: 1.2),
+          boxShadow: const [BoxShadow(color: Color(0x44FF1748), blurRadius: 48, spreadRadius: 8)]),
+        child: const Center(child: Icon(Icons.mic_none_rounded, size: 91, color: Color(0x55FFFFFF))),
+      )),
+      Positioned(left: 0, right: 0, bottom: 0, height: 92, child: CustomPaint(painter: _WavePainter())),
+      Padding(padding: const EdgeInsets.fromLTRB(20, 19, 20, 18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            decoration: BoxDecoration(color: const Color(0x44FFFFFF), borderRadius: BorderRadius.circular(30), border: Border.all(color: const Color(0x44FFFFFF))),
+            child: const Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.graphic_eq_rounded, color: Color(0xFFFFA0B0), size: 13),
+              SizedBox(width: 6),
+              Text('THE VOICE STUDIO', style: TextStyle(fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1.3)),
+            ])),
+          const Spacer(),
+          const Icon(Icons.circle, color: Color(0xFF72D9A0), size: 7),
+          const SizedBox(width: 6),
+          const Text('ENGINE READY', style: TextStyle(color: Color(0xFFB5E8C9), fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1)),
+        ]),
+        const SizedBox(height: 27),
+        const Text('YOUR VOICE.\nYOUR SIGNATURE.', style: TextStyle(fontSize: 29, height: 1.02, fontWeight: FontWeight.w900, letterSpacing: -1.1)),
+        const SizedBox(height: 10),
+        const SizedBox(width: 220, child: Text('Shape, transform and create with your own voice models.', style: TextStyle(color: Color(0xFFD5C8CE), fontSize: 11, height: 1.45))),
+        const Spacer(),
+        SizedBox(height: 49, width: double.infinity, child: ElevatedButton(
+          onPressed: onGenerate,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: red, foregroundColor: Colors.white, elevation: 8,
+            shadowColor: const Color(0x99FF1748),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+          ),
+          child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(Icons.graphic_eq_rounded, size: 19),
+            SizedBox(width: 9),
+            Text('OPEN VOICE CONVERSION', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.05)),
+            SizedBox(width: 8),
+            Icon(Icons.arrow_forward_rounded, size: 16),
           ]),
-        ),
-      ],
-    ),
+        )),
+      ])),
+    ]),
   );
 
-  Widget _sectionHeader(String title, String subtitle) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(title, style: const TextStyle(color: Color(0xFFFF7188), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.9)),
+  Widget _sectionHeader(String title, String subtitle) => Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 1.8)),
       const SizedBox(height: 5),
-      Text(subtitle, style: const TextStyle(color: muted, fontSize: 11.5)),
-    ],
-  );
+      Text(subtitle, style: const TextStyle(color: muted, fontSize: 8, fontWeight: FontWeight.w800, letterSpacing: 1.35)),
+    ])),
+    Container(width: 38, height: 2, decoration: BoxDecoration(color: red, borderRadius: BorderRadius.circular(5),
+      boxShadow: const [BoxShadow(color: Color(0x88FF3154), blurRadius: 8)])),
+  ]);
 
-  Widget _primaryGrid() => LayoutBuilder(builder: (context, constraints) {
-    final width = (constraints.maxWidth - 11) / 2;
-    return Wrap(spacing: 11, runSpacing: 11, children: [
-      _StudioTile(width: width, icon: Icons.music_video_rounded, title: 'SONG COVERS', subtitle: 'Separate vocals, convert with your PTH voice, then mix the full song', onTap: onSongCovers, featured: true),
-      _StudioTile(width: width, icon: Icons.mic_external_on_rounded, title: 'VOICE CHANGER', subtitle: 'Record and convert your voice', onTap: onVoiceChanger),
-      _StudioTile(width: width, icon: Icons.bolt_rounded, title: 'REALTIME MODE', subtitle: 'Live conversion · experimental', onTap: onRealtime, caution: true),
-      _StudioTile(width: width, icon: Icons.dashboard_customize_rounded, title: 'FULL WORKSPACE', subtitle: 'Open all RVC controls and tools', onTap: onFullRvc),
+  Widget _featureGrid() => LayoutBuilder(builder: (context, constraints) {
+    final w = (constraints.maxWidth - 12) / 2;
+    return Wrap(spacing: 12, runSpacing: 12, children: [
+      _FeatureCard(width: w, number: '01', icon: Icons.music_video_rounded, title: 'SONG COVERS', description: 'Transform vocals. Rebuild the full track.', onTap: onSongCovers, featured: true),
+      _FeatureCard(width: w, number: '02', icon: Icons.mic_external_on_rounded, title: 'VOICE CHANGER', description: 'Record, transform, listen.', onTap: onVoiceChanger),
+      _FeatureCard(width: w, number: '03', icon: Icons.bolt_rounded, title: 'REALTIME', description: 'Live voice conversion · experimental.', onTap: onRealtime),
+      _FeatureCard(width: w, number: '04', icon: Icons.tune_rounded, title: 'PRO WORKSPACE', description: 'Explore the complete RVC controls.', onTap: onFullRvc),
     ]);
   });
 
-  Widget _libraryPanel() => Container(
-    decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(21), border: Border.all(color: const Color(0xFF292D38))),
+  Widget _vault() => Container(
+    decoration: BoxDecoration(
+      color: panel, borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: line),
+      boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 20, offset: Offset(0, 8))],
+    ),
     child: Column(children: [
-      _LibraryRow(icon: Icons.library_music_rounded, title: 'Voice library', subtitle: 'Import and manage PTH models', onTap: onModels),
-      const Divider(height: 1, indent: 58, color: Color(0xFF292D38)),
-      _LibraryRow(icon: Icons.auto_awesome_rounded, title: 'Train a new voice', subtitle: 'Record samples and prepare a training set', onTap: onTrain, highlight: true),
-      const Divider(height: 1, indent: 58, color: Color(0xFF292D38)),
-      _LibraryRow(icon: Icons.equalizer_rounded, title: 'Audio & index tools', subtitle: 'Inspect and prepare RVC index files', onTap: onAudioTools),
+      _VaultRow(icon: Icons.library_music_rounded, title: 'VOICE LIBRARY', subtitle: 'Your imported PTH voice models', onTap: onModels),
+      _separator(),
+      _VaultRow(icon: Icons.auto_awesome_rounded, title: 'TRAIN A NEW VOICE', subtitle: 'Record samples and prepare a dataset', onTap: onTrain, accent: true),
+      _separator(),
+      _VaultRow(icon: Icons.equalizer_rounded, title: 'AUDIO & INDEX TOOLS', subtitle: 'Manage audio and retrieval indexes', onTap: onAudioTools),
     ]),
   );
 
-  Widget _bottomPanel() => Container(
-    padding: const EdgeInsets.all(14),
+  Widget _separator() => const Divider(height: 1, indent: 65, color: line);
+
+  Widget _privacyPanel() => Container(
+    padding: const EdgeInsets.all(15),
     decoration: BoxDecoration(
-      color: const Color(0xFF0D1016), borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: const Color(0xFF272C36)),
+      color: const Color(0xFF0D1113), borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: const Color(0xFF263C34)),
     ),
     child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(Icons.shield_moon_outlined, color: Color(0xFFFF7188), size: 19),
-      SizedBox(width: 10),
-      Expanded(child: Text(
-        'Your imported voice models and local conversions stay on your phone. Native PTH support is for compatible RVC v2 checkpoints (768 dimensions / 100 fps). Cloud training is not yet activated; your recordings are never uploaded automatically.',
-        style: TextStyle(color: Color(0xFFB8BDC8), fontSize: 10.5, height: 1.45),
-      )),
+      Icon(Icons.shield_moon_outlined, color: Color(0xFF83DDB0), size: 21),
+      SizedBox(width: 11),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('YOUR VOICE. YOUR CONTROL.', style: TextStyle(color: Color(0xFFB2E7C9), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+        SizedBox(height: 5),
+        Text('Imported models and local conversions stay on your phone. Compatible RVC v2 PTH checkpoints are supported. Cloud training is not yet connected; recordings are not uploaded automatically.', style: TextStyle(color: Color(0xFFAEBBB5), fontSize: 10, height: 1.5)),
+      ])),
     ]),
   );
 
-  Widget _roundAction(IconData icon, VoidCallback action, String tooltip) => Tooltip(
+  Widget _creatorFooter() => Column(children: [
+    TextButton.icon(onPressed: onYouTube, icon: const Icon(Icons.play_circle_outline_rounded, size: 17),
+      label: const Text('LITTLE RED BIG SMILE'),
+      style: TextButton.styleFrom(foregroundColor: const Color(0xFFFF8295),
+        textStyle: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.4))),
+    const Text('CREATED BY LittleRedBigSmile', style: TextStyle(color: Color(0xFF68636E), fontSize: 8, fontWeight: FontWeight.w800, letterSpacing: 1.4)),
+  ]);
+
+  Widget _iconButton(IconData icon, VoidCallback action, String tooltip) => Tooltip(
     message: tooltip,
-    child: Material(
-      color: panel, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Color(0xFF303440))),
-      child: InkWell(onTap: action, borderRadius: BorderRadius.circular(14), child: SizedBox(width: 43, height: 43, child: Icon(icon, color: const Color(0xFFD7D9E0), size: 20))),
+    child: Material(color: panel, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15), side: const BorderSide(color: line)),
+      child: InkWell(onTap: action, borderRadius: BorderRadius.circular(15),
+        child: SizedBox(width: 46, height: 46, child: Icon(icon, color: const Color(0xFFE8DDE2), size: 20))),
     ),
   );
 }
 
-class _Pill extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  const _Pill({required this.icon, required this.label});
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-    decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(30), border: Border.all(color: const Color(0x33FFFFFF))),
-    child: Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, color: const Color(0xFFFFA0AE), size: 12),
-      const SizedBox(width: 6),
-      Text(label, style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: .8)),
-    ]),
-  );
-}
-
-class _StudioTile extends StatelessWidget {
+class _FeatureCard extends StatelessWidget {
   final double width;
+  final String number, title, description;
   final IconData icon;
-  final String title;
-  final String subtitle;
   final VoidCallback onTap;
   final bool featured;
-  final bool caution;
-  const _StudioTile({required this.width, required this.icon, required this.title, required this.subtitle, required this.onTap, this.featured = false, this.caution = false});
+  const _FeatureCard({required this.width, required this.number, required this.icon, required this.title, required this.description, required this.onTap, this.featured = false});
 
   @override
-  Widget build(BuildContext context) {
-    final accent = caution ? const Color(0xFFFFB66D) : RedHomeScreen.red;
-    return SizedBox(
-      width: width,
-      height: 137,
-      child: Material(
-        color: const Color(0xFF11141B),
-        borderRadius: BorderRadius.circular(19),
-        child: InkWell(
-          onTap: onTap, borderRadius: BorderRadius.circular(19),
-          child: Container(
-            padding: const EdgeInsets.all(13),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(19),
-              gradient: featured ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF32131D), Color(0xFF11141B)]) : null,
-              border: Border.all(color: featured ? const Color(0x88FF3154) : const Color(0xFF2A2F39)),
-            ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                width: 37, height: 37,
-                decoration: BoxDecoration(color: accent.withOpacity(.13), borderRadius: BorderRadius.circular(12), border: Border.all(color: accent.withOpacity(.23))),
-                child: Icon(icon, color: accent, size: 20),
-              ),
-              const Spacer(),
-              Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: .45)),
-              const SizedBox(height: 4),
-              Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: RedHomeScreen.muted, fontSize: 9.5, height: 1.25)),
-            ]),
-          ),
+  Widget build(BuildContext context) => SizedBox(width: width, height: 157, child: Material(
+    color: const Color(0xFF101016), borderRadius: BorderRadius.circular(21),
+    child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(21),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(21),
+          gradient: featured ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF42101F), Color(0xFF171018), Color(0xFF101016)]) : null,
+          border: Border.all(color: featured ? const Color(0x99C33250) : const Color(0xFF29232D)),
+          boxShadow: featured ? const [BoxShadow(color: Color(0x221F0009), blurRadius: 16)] : null,
         ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Container(width: 42, height: 42,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                  colors: featured ? [const Color(0xFFFF4969), const Color(0xFF8D1632)] : [const Color(0xFF34202A), const Color(0xFF1B151D)]),
+                boxShadow: featured ? const [BoxShadow(color: Color(0x55FF3154), blurRadius: 14)] : null,
+              ),
+              child: Icon(icon, color: featured ? Colors.white : const Color(0xFFFF8298), size: 21)),
+            const Spacer(),
+            Text(number, style: const TextStyle(color: Color(0xFF71636D), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1)),
+          ]),
+          const Spacer(),
+          Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .8)),
+          const SizedBox(height: 5),
+          Text(description, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFAAA3AE), fontSize: 9, height: 1.35)),
+        ]),
       ),
-    );
-  }
+    ),
+  ));
 }
 
-class _LibraryRow extends StatelessWidget {
+class _VaultRow extends StatelessWidget {
   final IconData icon;
   final String title, subtitle;
   final VoidCallback onTap;
-  final bool highlight;
-  const _LibraryRow({required this.icon, required this.title, required this.subtitle, required this.onTap, this.highlight = false});
+  final bool accent;
+  const _VaultRow({required this.icon, required this.title, required this.subtitle, required this.onTap, this.accent = false});
+
   @override
-  Widget build(BuildContext context) => ListTile(
-    onTap: onTap,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
-    leading: Container(
-      width: 39, height: 39,
-      decoration: BoxDecoration(color: highlight ? const Color(0x22FF3154) : const Color(0xFF20242E), borderRadius: BorderRadius.circular(12)),
-      child: Icon(icon, color: highlight ? RedHomeScreen.red : const Color(0xFFCFD2DC), size: 20),
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(18),
+      child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14), child: Row(children: [
+        Container(width: 42, height: 42,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            color: accent ? const Color(0xFF35111F) : const Color(0xFF211923),
+            border: Border.all(color: accent ? const Color(0x66FF3154) : const Color(0xFF342A36)),
+          ),
+          child: Icon(icon, color: const Color(0xFFFF8298), size: 20)),
+        const SizedBox(width: 12),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: .9)),
+          const SizedBox(height: 4),
+          Text(subtitle, style: const TextStyle(color: Color(0xFF9B95A0), fontSize: 9.5)),
+        ])),
+        const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF77707B), size: 13),
+      ])),
     ),
-    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
-    subtitle: Text(subtitle, style: const TextStyle(color: RedHomeScreen.muted, fontSize: 10)),
-    trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF747A87)),
   );
+}
+
+class _WavePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()..style = PaintingStyle.stroke..strokeWidth = 1.15;
+    for (var layer = 0; layer < 3; layer++) {
+      p.color = [const Color(0x66FF4265), const Color(0x33FF7890), const Color(0x22FFFFFF)][layer];
+      final path = Path();
+      for (var x = 0.0; x <= size.width; x += 3) {
+        final y = size.height * (.48 + layer * .12) +
+            (10 + layer * 5) * (0.55 * (x / size.width * 18).sin() + 0.45 * (x / size.width * 31).cos());
+        if (x == 0) { path.moveTo(x, y); } else { path.lineTo(x, y); }
+      }
+      canvas.drawPath(path, p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
