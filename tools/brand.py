@@ -1568,6 +1568,124 @@ if plugin_modes.exists():
     elif "activeRecordingModeToken?.release()" not in pm:
         raise RuntimeError("Recording teardown cleanup patch did not match")
     plugin_modes.write_text(pm, encoding="utf-8")
+    # Keep HuBERT/RMVPE out of the APK. Download each pinned model once,
+    # verify its SHA-256 from the matching GitHub release manifest, then cache
+    # it in app-private filesDir for offline conversion on later launches.
+    pm = pm.replace(
+        "import java.io.IOException",
+        "import java.io.IOException\nimport java.net.URL\nimport java.security.MessageDigest",
+        1,
+    )
+    model_method = r'''    private fun ensureBundledModelsReady(): Boolean {
+        val modelsDir = File(getModelsDirectory())
+        if (!modelsDir.exists() && !modelsDir.mkdirs()) {
+            throw IOException("Cannot create the private RVC model folder.")
+        }
+        val requiredModels = listOf("hubert.onnx", "rmvpe.onnx")
+        fun isVerified(modelName: String): Boolean {
+            val target = File(modelsDir, modelName)
+            val marker = File(modelsDir, modelName + ".sha256")
+            if (!target.isFile || !marker.isFile || target.length() <= 0L) return false
+            return runCatching {
+                marker.readText().trim().equals(sha256File(target), ignoreCase = true)
+            }.getOrDefault(false)
+        }
+        if (requiredModels.all { isVerified(it) }) return true
+
+        val releaseBase = "https://github.com/GiggleLootCoin/RedsUltimateRVC/releases/download/rvc-base-models-v1/"
+        val manifestConnection = URL(releaseBase + "rvc-models-sha256.txt").openConnection().apply {
+            connectTimeout = 30000
+            readTimeout = 120000
+        }
+        val manifest = manifestConnection.getInputStream().bufferedReader().use { it.readText() }
+        val expectedHashes = manifest.lineSequence().mapNotNull { line ->
+            val fields = line.trim().split(Regex("\\s+"))
+            if (fields.size >= 2 && fields[0].matches(Regex("[0-9a-fA-F]{64}"))) {
+                fields[1] to fields[0].lowercase(Locale.US)
+            } else null
+        }.toMap()
+        for (modelName in requiredModels) {
+            if (isVerified(modelName)) continue
+            val expectedHash = expectedHashes[modelName]
+                ?: throw IOException("The RVC feature-model release manifest is missing " + modelName + ".")
+            val target = File(modelsDir, modelName)
+            val partial = File(modelsDir, modelName + ".part")
+            if (partial.exists()) partial.delete()
+            val connection = URL(releaseBase + modelName).openConnection().apply {
+                connectTimeout = 30000
+                readTimeout = 120000
+            }
+            val expectedLength = connection.contentLengthLong
+            if (expectedLength <= 0L) throw IOException("Could not read the download size for " + modelName + ".")
+            val requiredSpace = expectedLength + 96L * 1024L * 1024L
+            if (modelsDir.usableSpace < requiredSpace) {
+                val requiredMb = requiredSpace / (1024L * 1024L)
+                throw IOException("Not enough free storage. Downloading " + modelName + " needs about " + requiredMb + " MB free.")
+            }
+            connection.getInputStream().use { input ->
+                FileOutputStream(partial).use { output ->
+                    val buffer = ByteArray(256 * 1024)
+                    var downloaded = 0L
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        output.write(buffer, 0, count)
+                        downloaded += count
+                        sendProgress(mapOf(
+                            "percent" to (downloaded * 100.0 / expectedLength).coerceIn(0.0, 100.0),
+                            "current_step" to ("Downloading " + modelName + " for offline conversion"),
+                            "eta" to 0,
+                        ))
+                    }
+                    output.fd.sync()
+                }
+            }
+            if (!partial.isFile || partial.length() != expectedLength) {
+                partial.delete()
+                throw IOException("The " + modelName + " download was incomplete. Check your connection and retry.")
+            }
+            if (!sha256File(partial).equals(expectedHash, ignoreCase = true)) {
+                partial.delete()
+                throw IOException("The " + modelName + " download failed its integrity check.")
+            }
+            if (target.exists() && !target.delete()) {
+                partial.delete()
+                throw IOException("Could not replace the old " + modelName + " file.")
+            }
+            if (!partial.renameTo(target)) {
+                partial.delete()
+                throw IOException("Could not install " + modelName + " into private storage.")
+            }
+            File(modelsDir, modelName + ".sha256").writeText(expectedHash)
+        }
+        return requiredModels.all { isVerified(it) }
+    }
+
+    private fun sha256File(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        FileInputStream(file).use { input ->
+            val buffer = ByteArray(256 * 1024)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest().joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
+    }
+
+'''
+    val methodPattern = r"    private fun ensureBundledModelsReady\(\): Boolean \{.*?\n    \}\n\n    private fun runOnMain"
+    pm, model_patch_count = re.subn(
+        methodPattern,
+        model_method + "    private fun runOnMain",
+        pm,
+        count=1,
+        flags=re.S,
+    )
+    if model_patch_count != 1:
+        raise RuntimeError("Could not safely replace bundled HuBERT/RMVPE loader with verified download cache")
+    plugin_modes.write_text(pm, encoding="utf-8")
 
 # Stop an unfinished Song Picker recording when its route is closed; do not
 # leave the microphone open with no screen available to stop it.
