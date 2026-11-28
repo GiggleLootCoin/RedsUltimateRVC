@@ -496,6 +496,20 @@ class _ModelPickerScreenState extends State<ModelPickerScreen> {
     }
   }
 
+  String? _matchingOriginalIndex(String path) {
+    final name = File(path).uri.pathSegments.last.toLowerCase();
+    final originalName = name.endsWith('.mobile.index')
+        ? name.substring(0, name.length - '.mobile.index'.length) + '.index'
+        : name;
+    for (final candidate in _indexLibrary) {
+      if (_ext(candidate) == 'index' &&
+          File(candidate).uri.pathSegments.last.toLowerCase() == originalName) {
+        return candidate;
+      }
+    }
+    return null;
+  }
+
   Future<void> _pickIndex() async {
     if (_busy) return;
     setState(() => _busy = true);
@@ -520,9 +534,15 @@ class _ModelPickerScreenState extends State<ModelPickerScreen> {
           : (await _bridge.convertFaissIndex(imported.path)).path;
       if (!_indexLibrary.contains(installed)) _indexLibrary.insert(0, installed);
       await _saveIndexLibrary();
-      _selectedIndexPath = installed;
-      _selectedIndexDisplayName = File(installed).uri.pathSegments.last;
-      widget.onIndexSelected(installed);
+      final useNativePth = _selectedModelPath?.toLowerCase().endsWith('.pth') == true;
+      final selected = useNativePth
+          ? (ext == 'mobile.index'
+              ? (_matchingOriginalIndex(imported.path) ?? (throw Exception('Native PTH conversion requires the original matching .index file, not only .mobile.index.')))
+              : imported.path)
+          : installed;
+      _selectedIndexPath = selected;
+      _selectedIndexDisplayName = File(selected).uri.pathSegments.last;
+      widget.onIndexSelected(selected);
       if (mounted) setState(() {});
 
       if (mounted) {
@@ -544,6 +564,24 @@ class _ModelPickerScreenState extends State<ModelPickerScreen> {
     }
     _selectedModelPath = path;
     _selectedModelDisplayName = File(path).uri.pathSegments.last;
+    if (_runtime(path) && path.toLowerCase().endsWith('.pth') &&
+        _selectedIndexPath != null && _ext(_selectedIndexPath!) == 'mobile.index') {
+      final original = _matchingOriginalIndex(_selectedIndexPath!);
+      if (original == null) {
+        _selectedIndexPath = null;
+        _selectedIndexDisplayName = null;
+        widget.onIndexSelected(null);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Native PTH retrieval needs the original matching .index file. Re-import the original .index; .mobile.index is for ONNX models.'),
+          ));
+        }
+      } else {
+        _selectedIndexPath = original;
+        _selectedIndexDisplayName = File(original).uri.pathSegments.last;
+        widget.onIndexSelected(original);
+      }
+    }
     widget.onModelSelected(path);
     if (mounted) setState(() {});
   }
@@ -564,9 +602,14 @@ class _ModelPickerScreenState extends State<ModelPickerScreen> {
 
   Future<void> _useIndex(String path) async {
     try {
-      final installed = _ext(path) == 'mobile.index'
-          ? await _bridge.convertIndex(path)
-          : (await _bridge.convertFaissIndex(path)).path;
+      final useNativePth = _selectedModelPath?.toLowerCase().endsWith('.pth') == true;
+      final installed = useNativePth
+          ? (_ext(path) == 'mobile.index'
+              ? (_matchingOriginalIndex(path) ?? (throw Exception('Native PTH conversion requires the original matching .index file.')))
+              : path)
+          : (_ext(path) == 'mobile.index'
+              ? await _bridge.convertIndex(path)
+              : (await _bridge.convertFaissIndex(path)).path);
       if (!_indexLibrary.contains(installed)) _indexLibrary.insert(0, installed);
       await _saveIndexLibrary();
       _selectedIndexPath = installed;
