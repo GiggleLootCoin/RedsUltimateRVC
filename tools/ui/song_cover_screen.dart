@@ -177,6 +177,13 @@ class _SongCoverScreenState extends State<SongCoverScreen> {
           pthModelPath: widget.modelPath,
           indexPath: widget.indexPath,
           indexRate: _indexRate,
+          onProgress: (value, status) {
+            if (!mounted) return;
+            setState(() {
+              _progress = (value / 100).clamp(0.0, 1.0).toDouble();
+              _status = status;
+            });
+          },
         );
       } else {
         convertedVocals = await _bridge.infer(
