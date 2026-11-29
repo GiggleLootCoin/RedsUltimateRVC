@@ -8,7 +8,7 @@ The current premium mobile studio redesign uses a restrained black-and-crimson p
 
 ## What is included
 
-- On-device RVC inference with compatible ONNX voice models and supported native RVC v2 PTH checkpoints (768 dimensions / 100 fps). HuBERT/RMVPE feature models are downloaded on first conversion, integrity-checked, and cached privately for later offline use.
+- On-device RVC inference with compatible ONNX voice models and supported native RVC v2 PTH checkpoints (768 dimensions / 100 fps). HuBERT/RMVPE feature models are downloaded on first conversion, integrity-checked, and cached privately for later offline use. The app asks before the first large download (about 706 MiB) and recommends Wi-Fi and at least 1 GB free storage.
 - Audio conversion controls, progress, resumable chunk processing and generated-audio playback/export.
 - Android Storage Access Framework imports for model, index and audio files; extensions are checked after selection so Samsung My Files does not pre-grey `.pth` / `.index` files.
 - Model library storage for ONNX models and source files.
