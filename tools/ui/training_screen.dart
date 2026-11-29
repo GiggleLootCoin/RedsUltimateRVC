@@ -160,8 +160,17 @@ class _TrainingScreenState extends State<TrainingScreen> {
 
   Future<void> _prepareDataset() async {
     if (_samples.isEmpty || _busy || _recording) return;
-    setState(() { _busy = true; _status = 'Copying samples into private app storage…'; });
+    setState(() { _busy = true; _status = 'Checking sample audio and preparing your private dataset…'; });
     try {
+      var totalSeconds = 0.0;
+      for (final path in _samples) {
+        if (!await File(path).exists()) continue;
+        final duration = await _bridge.getAudioDuration(path);
+        totalSeconds += duration.inMilliseconds / 1000.0;
+      }
+      if (totalSeconds < 60.0) {
+        throw Exception('The genuine RVC training workflow needs at least 60 seconds of readable speech audio in total. You currently have about ${totalSeconds.toStringAsFixed(0)} seconds. Add more clean voice samples and try again.');
+      }
       final docs = await getApplicationDocumentsDirectory();
       final safe = _name.text.trim().replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
       final root = Directory('${docs.path}/rvc_datasets/${safe.isEmpty ? 'voice' : safe}');
@@ -313,6 +322,8 @@ class _TrainingScreenState extends State<TrainingScreen> {
           ),
           const SizedBox(height: 18),
           _sectionLabel('02  ADD VOICE RECORDINGS'),
+          const SizedBox(height: 6),
+          const Text('For genuine RVC training, prepare at least 60 seconds of clear speech in total. Several clean recordings are better than one noisy clip.', style: TextStyle(color: Color(0xFF9EA5B2), fontSize: 10.5, height: 1.35)),
           const SizedBox(height: 8),
           Row(children: [
             Expanded(child: SizedBox(height: 51, child: ElevatedButton.icon(
