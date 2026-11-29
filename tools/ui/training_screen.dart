@@ -410,7 +410,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                 Text('CPU WORKFLOW', style: TextStyle(color: Color(0xFF78DFA6), fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: .7)),
               ]),
               SizedBox(height: 9),
-              Text('The GitHub Actions workflow runs genuine RVC v2 neural training and builds a matching .pth model plus FAISS .index. It runs on a hosted CPU runner, not on this phone. Export your prepared ZIP first. You must provide a direct HTTPS link to the ZIP when starting the workflow.', style: TextStyle(color: Color(0xFFBFC0C9), fontSize: 10.5, height: 1.45)),
+              Text('The GitHub Actions workflow runs genuine RVC v2 neural training and builds a matching .pth model plus FAISS .index. It runs on a hosted CPU runner, not on this phone. Export your prepared ZIP first. You must provide a direct HTTPS link to the ZIP when starting the workflow. When the run finishes, download its ZIP artifact within 14 days; it contains the .pth, matching .index and training information. Import the .pth and original .index into Voice Library.', style: TextStyle(color: Color(0xFFBFC0C9), fontSize: 10.5, height: 1.45)),
               SizedBox(height: 8),
               Text('Privacy: this public repository workflow can expose the dataset URL and run details to people with repository access. Do not submit confidential recordings.', style: TextStyle(color: Color(0xFFFFC17D), fontSize: 10, height: 1.4)),
             ]),
