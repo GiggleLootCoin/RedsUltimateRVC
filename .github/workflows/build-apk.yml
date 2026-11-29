@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      physical_device_acceptance:
+        description: Confirm the APK and native PTH conversion have been tested on a physical Galaxy A12
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -634,7 +640,7 @@ jobs:
       # Feature-branch builds remain test artifacts. A public release is
       # deliberately restricted to main after the real-device acceptance gate.
       - name: Publish downloadable GitHub release
-        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.physical_device_acceptance == true
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.2.0-preview-${{ github.run_number }}
