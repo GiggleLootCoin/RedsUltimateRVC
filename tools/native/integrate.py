@@ -207,6 +207,9 @@ methods = '''
         scope.launch {
             var retrievalIndex: FAISS.Index? = null
             try {
+                // Download the large feature extractors before loading a user FAISS
+                // index so first-run setup does not hold that index in RAM.
+                require(ensureBundledModelsReady()) { "Download the offline HuBERT and RMVPE feature models before converting a PTH voice." }
                 if (!selectedIndexPath.isNullOrBlank()) {
                     val selected = File(selectedIndexPath)
                     require(selected.isFile) { "The selected retrieval index is missing." }
@@ -234,7 +237,6 @@ methods = '''
                     withContext(Dispatchers.IO) { opened.prepareForRvc() }
                 }
 
-                require(ensureBundledModelsReady()) { "Download the offline HuBERT and RMVPE feature models before converting a PTH voice." }
                 val modelDir = File(getModelsDirectory())
                 val hubert = File(modelDir, "hubert.onnx")
                 val rmvpe = File(modelDir, "rmvpe.onnx")
