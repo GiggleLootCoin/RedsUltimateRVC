@@ -12,7 +12,7 @@ The current premium mobile studio redesign uses a restrained black-and-crimson p
 - Audio conversion controls, progress, resumable chunk processing and generated-audio playback/export.
 - Android Storage Access Framework imports for model, index and audio files; extensions are checked after selection so Samsung My Files does not pre-grey `.pth` / `.index` files.
 - Voice-model library for compatible `.pth` checkpoints and `.pt` / `.zip` source-only files, with optional matching original `.index` retrieval files.
-- On-phone conversion of compatible 768-dimensional RVC v2 FAISS `.index` files to `.mobile.index` for ONNX inference, while retaining the original FAISS file for native PTH retrieval.
+- Native PTH retrieval uses the original matching FAISS `.index` directly. The app can still read legacy `.mobile.index` files, but they are not needed for the PTH conversion route.
 - Offline Spleeter vocal/accompaniment separation, internal feature extraction, native PTH vocal conversion and local mix-back for PCM WAV song-cover processing; intermediate vocal/backing previews are available.
 - Voice Changer and experimental realtime modules.
 - In-app Voice Dataset Lab for recording, importing, organising, reviewing and exporting samples. This is dataset preparation, not neural model training; the app does not currently claim to train a new RVC checkpoint on the Galaxy A12.
