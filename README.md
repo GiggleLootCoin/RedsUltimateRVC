@@ -8,12 +8,12 @@ The current premium mobile studio redesign uses a restrained black-and-crimson p
 
 ## What is included
 
-- On-device RVC inference with compatible ONNX voice models and supported native RVC v2 PTH checkpoints (768 dimensions / 100 fps). HuBERT/RMVPE feature models are downloaded on first conversion, integrity-checked, and cached privately for later offline use. The app asks before the first large download (about 706 MiB) and recommends Wi-Fi and at least 1 GB free storage.
+- Native on-device RVC v2 PTH inference for compatible 768-dimensional / 100-fps checkpoints. A user-supplied ONNX voice model is not required; ONNX Runtime is an internal feature-extraction and source-separation dependency. HuBERT/RMVPE feature models are downloaded on first conversion, integrity-checked, and cached privately for later offline use. The app asks before the first large download (about 706 MiB) and recommends Wi-Fi and at least 1 GB free storage.
 - Audio conversion controls, progress, resumable chunk processing and generated-audio playback/export.
 - Android Storage Access Framework imports for model, index and audio files; extensions are checked after selection so Samsung My Files does not pre-grey `.pth` / `.index` files.
-- Model library storage for ONNX models and source files.
+- Voice-model library for compatible `.pth` checkpoints and `.pt` / `.zip` source-only files, with optional matching original `.index` retrieval files.
 - On-phone conversion of compatible 768-dimensional RVC v2 FAISS `.index` files to `.mobile.index` for ONNX inference, while retaining the original FAISS file for native PTH retrieval.
-- Offline Spleeter vocal/accompaniment separation, RVC ONNX or supported native PTH vocal conversion and local mix-back for PCM WAV song-cover processing; intermediate vocal/backing previews are available.
+- Offline Spleeter vocal/accompaniment separation, internal feature extraction, native PTH vocal conversion and local mix-back for PCM WAV song-cover processing; intermediate vocal/backing previews are available.
 - Voice Changer and experimental realtime modules.
 - In-app Voice Dataset Lab for recording, importing, organising, reviewing and exporting samples. This is dataset preparation, not neural model training; the app does not currently claim to train a new RVC checkpoint on the Galaxy A12.
 - English interface, Red's original logo artwork and creator-channel link.
@@ -27,14 +27,14 @@ These are deliberate capability disclosures, not hidden menu items:
 
 | Feature | Current status |
 |---|---|
-| ONNX RVC inference | Included; compatible RVC v2 ONNX models only |
+| User-supplied ONNX voice model | Not required; import a supported native RVC v2 `.pth` checkpoint instead |
 | `.pth` import | Native inference included for RVC v2, 768-dimensional / 100-fps checkpoints in Song Covers |
 | `.pt` import | Storage only; not runnable |
 | `.pth` conversion | Genuine native RVC v2 PTH-to-audio conversion is included; optional matching FAISS `.index` retrieval search and blending are applied directly without exporting the checkpoint to ONNX |
 | Standard FAISS `.index` conversion | Included on phone for compatible 768-dimensional RVC v2 indexes; other dimensions/layouts are rejected |
-| `.mobile.index` | Supported if it matches the mobile feature-table format |
+| `.mobile.index` | Legacy mobile-index format; not required for native PTH conversion, which uses the original matching `.index` |
 | Voice model training | Dataset Lab prepares and exports samples; a separate genuine RVC v2 CPU training workflow on GitHub Actions trains the model and index (not on the phone) |
-| Vocal separation / song-cover pipeline | Included in this build; local Spleeter separation, ONNX conversion and mix-back. PCM WAV input; Galaxy A12 runtime QA still required |
+| Vocal separation / song-cover pipeline | Included; local Spleeter separation, internal feature extraction, native PTH conversion and mix-back. PCM WAV input; Galaxy A12 runtime QA still required |
 | Realtime RVC | Experimental; Android routing and performance may stutter |
 
 Changing a file extension does not convert a model or index. The model and index screens explain unsupported formats rather than pretending a conversion happened.
