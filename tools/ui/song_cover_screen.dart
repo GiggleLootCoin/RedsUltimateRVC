@@ -112,8 +112,45 @@ class _SongCoverScreenState extends State<SongCoverScreen> {
     return {'vocalsPath': vocals, 'accompanimentPath': backing};
   }
 
+  Future<bool> _confirmPthFeatureModelDownload() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool('rvc_feature_model_download_acknowledged') == true) return true;
+    if (!mounted) return false;
+    final accepted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF15131A),
+        title: const Text('FIRST-TIME RVC SETUP'),
+        content: const Text(
+          'The first native .pth conversion needs two internal feature models (HuBERT and RMVPE). Together they download about 706 MiB over the internet. They are checked for integrity and saved privately on this phone; after that, PTH conversion can use them offline.\n\nPlease use Wi-Fi and make sure you have at least 1 GB of free storage before continuing. These are internal feature extractors, not voice models you need to provide.',
+          style: TextStyle(color: Color(0xFFD0C5CC), height: 1.4),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('NOT NOW'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('CONTINUE'),
+          ),
+        ],
+      ),
+    );
+    if (accepted != true) return false;
+    await prefs.setBool('rvc_feature_model_download_acknowledged', true);
+    return true;
+  }
+
   Future<void> _createCover() async {
     if (_busy || _inputPath == null) return;
+    final isPthModel = widget.modelPath.toLowerCase().endsWith('.pth');
+    if (isPthModel && !await _confirmPthFeatureModelDownload()) {
+      if (mounted) setState(() => _status = 'Conversion paused. You can continue whenever Wi-Fi and storage are ready.');
+      return;
+    }
+    if (!mounted) return;
     final stopwatch = Stopwatch()..start();
     setState(() {
       _busy = true;
